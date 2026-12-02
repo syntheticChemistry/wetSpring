@@ -1,0 +1,856 @@
+# CHANGELOG — page 5 of 6
+
+## V84 — Paper Math + CPU v19 + Python Parity + GPU v11 + Pure GPU Streaming v8 (2026-03-01)
+
+### New experiments (all pass)
+- **Exp251**: Paper Math Control v3 — 32 papers, 27/27 checks
+- **Exp252**: BarraCuda CPU v19 — 7 uncovered domains (adapter, placement, PCoA, bootstrap phylo, EIC, KMD, feature table), 42/42 checks
+- **Exp253**: Python vs Rust Benchmark v3 — 15 domains paper parity proof, 35/35 checks
+- **Exp254**: BarraCuda GPU v11 — GPU portability (PCoA GPU, K-mer GPU, Bootstrap+GPU, KMD+GPU, Kriging GPU), 25/25 checks
+- **Exp255**: Pure GPU Streaming v8 — 6-stage unidirectional pipeline proof, 43/43 checks, 0.10ms overhead
+
+### Totals
+- Total new checks: 172 (27 + 42 + 35 + 25 + 43)
+- Experiments: 251 → 256
+- Checks: 6,397 → 6,569
+- CPU domains: 19 → 26
+- GPU domains: 16 → 21
+- Papers validated: 25 → 32
+
+## V83 — Extended Cross-Spring Rewire (2026-03-01)
+
+### Extended cross-spring rewire
+- **Exp248**: BarraCuda CPU v18 — bootstrap_ci, rawr_mean, fit_*, cross-spring stats (36/36 checks)
+- **Exp249**: Cross-Spring Evolution Benchmark S70+++ with provenance map (34/34 checks)
+- **Exp250**: GPU v10 — StencilCooperationGpu, HillGateGpu dispatched; WrightFisher/Symmetrize/Laplacian findings for S71 (12/12 checks)
+- Fp64Strategy::Concurrent wired in gpu.rs
+- 8 new primitives consumed (93 total)
+- 2 upstream findings filed for ToadStool S71
+
+## V82 — ToadStool S70+++ Rewire (2026-03-01)
+
+### ToadStool Pin Advance: S68+ (`e96576ee`) → S70+++ (`1dd7e338`)
+- Absorbed 13 commits, 324 files changed, 9,440 insertions in barracuda crate
+- **No breaking changes** — clean compile, all 1,210 tests pass, 0 clippy warnings
+- Key upstream evolution: Builder refactor, Fp64Strategy::Concurrent, EcosystemCaller removed,
+  chrono eliminated (std::time), dead code cleanup (~400 lines), monitoring evolution
+
+### Exp247: ToadStool S70+++ Rewire — New Stats Primitives (42/42 checks PASS)
+- **stats::evolution** (S70, from groundSpring) — `kimura_fixation_prob`, `error_threshold`,
+  `detection_power`, `detection_threshold`: validated neutral/beneficial/deleterious fixation,
+  Eigen quasispecies error threshold (analytic match), rare biosphere detection power/depth
+- **stats::jackknife** (S70, from groundSpring) — `jackknife_mean_variance`, generalized
+  `jackknife`: leave-one-out resampling, jackknife Shannon diversity with SE estimation
+- **stats::diversity::chao1_classic** (S70, from groundSpring) — integer-count Chao 1984
+  estimator: validated vs analytic formula, edge cases (no singletons, no doubletons)
+- Cross-validation: detection_power ↔ detection_threshold round-trip for 5 rare abundances
+
+### New Upstream Capabilities Available (not yet consumed)
+- `staging::pipeline::PipelineBuilder` — GPU streaming topology builder (hotSpring Forge v0.3–v0.5)
+- `Fp64Strategy::Concurrent` — DF64 + native f64 side-by-side validation
+- `SymmetrizeGpu`, `LaplacianGpu` — new GPU linalg ops
+- 6 new WGSL shaders: batched_elementwise_f64, seasonal_pipeline, anderson_coupling_f64,
+  lanczos_iteration_f64, linear_regression_f64, matrix_correlation_f64
+
+## V81 — CPU↔GPU Parity + ToadStool Dispatch + PCIe Bypass + NUCLEUS v2 (2026-02-28)
+
+### Exp243: CPU vs GPU Extended Parity — 22 Domains Head-to-Head
+- **6 new CPU↔GPU domains**: Chimera, DADA2, GBM, DTL Reconciliation, Molecular Clock, Random Forest
+- Wall-clock timing for both paths; same equations, different hardware
+- Inherits 16 domains from Exp092; 22 total domains, math truly portable
+- 24/24 checks PASS
+
+### Exp244: ToadStool Compute Dispatch v2 — Extended Overhead Proof
+- `GpuPipelineSession` pre-warmup + streaming vs individual dispatch overhead
+- Bray-Curtis matrix streaming, `stream_sample` (taxonomy + diversity), `stream_full_analytics`
+- CPU reference parity for all streaming outputs; determinism proven (3 runs bit-identical)
+- 22/22 checks PASS
+
+### Exp245: PCIe Bypass Mixed Hardware — NPU→GPU→CPU Dispatch Topology
+- PCIe bandwidth tier detection (Gen3/Gen4/Gen5) per GPU substrate
+- GPU→GPU streaming (4 stages, 3 chained, 0 CPU round-trips, fully streamable)
+- GPU→NPU PCIe bypass (`accepts_gpu_buffer: true`, 0 CPU round-trips) vs without (1 round-trip)
+- Bandwidth-aware dispatch routing for chimera, DADA2, GBM, reconciliation, clock
+- 6-stage pipeline topology: 5 transitions saved, 0 CPU round-trips needed
+- 36/36 checks PASS
+
+### Exp246: NUCLEUS Tower→Node→Nest v2 — Extended Pipeline
+- Tower discovery: local substrates + `discover_with_tower()` capability matching
+- Nest protocol: NestGate store/retrieve/exists for workload artifacts (sovereign fallback)
+- Node dispatch: 8 new workloads routed (chimera, dada2, gbm, reconciliation, clock, bootstrap, placement, assembly)
+- Extended catalog: 34+ workloads registered, all ToadStool-absorbed
+- Cross-system pipeline: GPU→GPU→GPU→NPU→CPU (3 chained + 1 bypass + 1 CPU fallback)
+- biomeOS coordination: Songbird + NestGate socket discovery, sovereign mode fallback
+- 62/62 checks PASS
+
+## V80 — Extended Evolution Chain: 19 Domains × 4 Tiers (2026-02-28)
+
+### Exp239: BarraCuda CPU v17 — 8 New Domains (Pure Rust)
+- **Chimera Detection** (`chimera::detect_chimeras`, `chimera::remove_chimeras`)
+- **DADA2 Denoising** (`dada2::denoise`, `dada2::asvs_to_fasta`)
+- **Smith-Waterman Alignment** (`alignment::smith_waterman`, `alignment::pairwise_scores`)
+- **Echo State Network** (`esn::Esn` train/predict, `NpuReadoutWeights::classify`)
+- **GBM Classifier** (`gbm::GbmClassifier` single/batch prediction)
+- **DTL Reconciliation** (`reconciliation::reconcile_dtl`)
+- **Molecular Clock** (`molecular_clock::strict_clock`, `relaxed_clock_rates`, `rate_variation_cv`)
+- **Random Forest + Decision Tree** (`random_forest::RandomForest`, `decision_tree::DecisionTree`)
+- 29/29 checks PASS — zero Python, zero GPU, zero unsafe
+
+### Exp240: BarraCuda GPU v9 — 8 New GPU Workloads
+- GPU parity for: Chimera, DADA2, GBM, Reconciliation, Molecular Clock, Random Forest, Rarefaction, Kriging
+- CPU == GPU within tolerances for all domains
+- 24/24 checks PASS
+
+### Exp241: Pure GPU Streaming v7 — 6-Stage ToadStool Pipeline
+- DADA2 → Chimera → Diversity → Rarefaction → Kriging → Reconciliation
+- ToadStool unidirectional: zero CPU round-trips between stages
+- Bray-Curtis CPU == GPU parity, bitwise determinism (3 runs)
+- 18/18 checks PASS
+
+### Exp242: metalForge v11 — 23-Workload Cross-System Dispatch
+- Extended from 15 to 23 workloads (16 GPU + 3 NPU + 4 CPU)
+- 8 new: Chimera, DADA2, GBM, Reconciliation, Clock, RF, Rarefaction, Kriging
+- IPC dispatch parity validated (Shannon, Simpson, QS model, full pipeline)
+- 43/43 checks PASS
+
+### Validation
+- 962 barracuda lib tests + 175 metalForge forge tests: **all pass**
+- Clippy pedantic: **ZERO warnings**
+- Prior chain (Exp233-237) re-validated green: 156/156 checks
+- New chain (Exp239-242) validated: 114/114 checks
+- Total: **270 checks across 9 experiments**, all green
+
+## V79 — Deep Debt Evolution: Idiomatic Rust + Platform-Agnostic + Safety (2026-02-28)
+
+### Exp238: Deep Debt Evolution
+
+#### Modern Idiomatic Rust
+- `&[String]` → `&[impl AsRef<str>]` in `neighbor_joining`, `neighbor_joining_gpu`, `pangenome::clusters_from_matrix` — callers can now pass `&[&str]` without allocation
+- `map().unwrap_or_else()` → `map_or_else()` in pangenome (clippy-clean)
+
+#### Platform-Agnostic Hardware Discovery
+- metalForge `probe_cpu()` evolved to `#[cfg(target_os = "linux")]` with platform-specific `CpuProbeResult` struct (replaces complex 6-element tuple)
+- `#[cfg(not(target_os = "linux"))]` fallback returns baseline capabilities
+- NPU discovery evolved from single hardcoded `/dev/akida0` check to capability-based filesystem scan (`/dev/akida*`) with `WETSPRING_NPU_DEVICE` env override
+
+#### Subtraction Overflow Fix (Safe Rust)
+- `pcoa.rs` and `pcoa_gpu.rs`: moved `n_samples < 2` guard **before** `n_samples * (n_samples - 1) / 2` — prevents `usize` underflow panic when `n_samples == 0`
+- Audited all `len() - 1` patterns across both crates; remaining instances verified safe (guarded by prior length checks)
+
+#### Validation
+- 1,006 barracuda lib tests: **all pass**
+- 175 metalForge forge tests: **all pass**
+- Clippy pedantic + nursery: **ZERO warnings** (both crates, all targets)
+- All five-tier evolution experiments re-validated green (Exp233-237: 156/156 checks)
+
+## V78 — Five-Tier Evolution Chain: Paper → CPU → GPU → Streaming → metalForge (2026-02-28)
+
+### Experiment Buildout (Exp233-237)
+- **Exp233: Paper Math Control v2** — 40/40 checks, extends v1 from 18 to 25 papers: +Yang 2020 NMF rank selection (Track 3), +Anderson 2017 population genomics ANI/dN/dS (Track 1c), +Moulana 2020 pangenome core/accessory (Track 1c), +Anderson 2015 rare biosphere Chao1 (Track 1c), +Cold seep QS gene catalog (Phase 37), +luxR phylogeny RF/NJ (Phase 37), +Burst statistics SSA (Phase 37)
+- **Exp234: BarraCuda CPU v16** — 33/33 checks, full-domain benchmark: 11 domains (diversity, ODE ×6, Gillespie ×1000, phylogenetics, genomics, kmer+taxonomy, spectral+signal, FST, NMF+erf+Pearson, PCoA+UniFrac, quality+merge), 48ms total pure Rust CPU, zero Python/GPU/unsafe
+- **Exp235: BarraCuda GPU v8** — 20/20 checks, pure GPU analytics: 11 GPU workloads (diversity, DiversityFusion, HMM, dN/dS, SNP, pangenome, PairwiseL2, variance, spectral cosine, GEMM 64×32×64, DF64), all CPU == GPU within named tolerances
+- **Exp236: Pure GPU Streaming v6** — 22/22 checks, ToadStool unidirectional pipeline: round-trip vs GPU streaming parity (Shannon, BC, DiversityFusion), PairwiseL2 GPU, spectral cosine GPU, bitwise determinism (3 runs identical)
+- **Exp237: metalForge v10** — 41/41 checks, cross-system evolution: 15-workload NUCLEUS dispatch (8 GPU + 3 NPU + 4 CPU), PCIe bypass transitions, IPC dispatch parity (diversity, QS ODE, full pipeline), DF64 pack/unpack, graceful fallback, health + error handling
+
+### Five-Tier Chain
+```text
+Paper (Exp233, 25 papers) → CPU (Exp234, 11 domains) → GPU (Exp235, 11 workloads) → Streaming (Exp236, unidirectional) → metalForge (Exp237, GPU→NPU→CPU)
+```
+
+### Totals
+- 238 experiments, 6,015+ validation checks, 1,155 Rust tests
+- All existing experiments still PASS (v1 58/58, v14 58/58, v6 28/28)
+- clippy pedantic + nursery CLEAN, fmt CLEAN
+- Evolution path proven: published equations → pure Rust math → GPU portability → streaming pipeline → mixed hardware NUCLEUS dispatch
+
+## V77 — Four-Tier Experiment Buildout + Control Validation (2026-02-28)
+
+### Experiment Buildout (Exp229-232)
+- **Exp229: BarraCuda CPU v15** — 42/42 checks, V76 pure Rust math: FST variance (Weir-Cockerham), PairwiseL2 CPU reference, rarefaction CPU reference, tolerance provenance audit (11 named constants verified), reconciliation DTL, ToadStool math primitives
+- **Exp230: BarraCuda GPU v7** — 26/26 checks, GPU parity: PairwiseL2Gpu (condensed Euclidean, f32 kernel, sorted comparison), BatchedMultinomialGpu rarefaction bootstrap, DiversityFusionGpu, FST (CPU, no regression), inherited diversity/BC/GEMM/DF64/BandwidthTier
+- **Exp231: Streaming Pipeline v5** — 20/20 checks, 6-stage chain (kmer → diversity → BC → L2 → PCoA → taxonomy), round-trip vs streaming parity, PCoA in pipeline, bitwise determinism (3 runs identical)
+- **Exp232: metalForge v9** — 28/28 checks, NUCLEUS mixed hardware dispatch: 13-workload routing (GPU 7 + NPU 3 + CPU 3), V75 workloads in dispatch (PairwiseL2, rarefaction, FST), PCIe bypass topology (7 transitions), IPC parity (diversity, QS ODE, full pipeline), DF64 dispatch, graceful fallback, error handling
+
+### Three-Tier Chain Position
+```text
+Paper (Exp224) → CPU (Exp229) → GPU (Exp230) → Streaming (Exp231) → metalForge (Exp232)
+```
+
+### Totals
+- 233 experiments, 5,859+ validation checks, 1,155 Rust tests
+- All existing experiments still PASS (v14 58/58, v6 28/28, paper 58/58)
+- clippy pedantic + nursery CLEAN, fmt CLEAN, doc CLEAN
+- Evolution path validated: pure Rust math → GPU parity → streaming chain → mixed hardware NUCLEUS dispatch
+
+## V76 — Deep Codebase Audit + Evolution (2026-02-28)
+
+### Comprehensive Audit Execution
+- Full codebase audit: linting, formatting, clippy pedantic, doc checks, coverage, unsafe code, sovereignty, dependency health, file sizes, mocks, hardcoding, I/O streaming, tolerance provenance
+- Workspace configuration: created `wetSpring/Cargo.toml` virtual workspace, unified barracuda + barracuda/fuzz + metalForge/forge under single root
+- Sub-crate `[workspace]` declarations removed in favor of root workspace
+
+### Tolerance Provenance
+- `BRAY_CURTIS_SYMMETRY` given full provenance documentation (Exp002, validation tool, commit, date)
+- 14 new named tolerance constants replacing inline magic numbers across 10 validation binaries
+- All 97 tolerance constants now have scientific justification and provenance
+
+### metalForge/forge Coverage Boost
+- 62 new tests across `nest.rs`, `ncbi.rs`, `data.rs`, `inventory.rs`, `node.rs`
+- Coverage: 73.31% → 83.82% for metalForge/forge crate
+- `flate2` added as dev-dependency for gzip test fixtures
+
+### reconciliation_gpu Documentation
+- GPU strategy documented: Tier A (batch cost aggregation via FusedMapReduceF64) live, Tier C (full DP kernel) requires ToadStool wavefront primitive
+- Evolution path diagram added
+
+### Audit Results (Clean)
+- 0 unsafe blocks in all code
+- 0 todo!/unimplemented!() anywhere
+- 0 .unwrap()/.expect() in library code
+- 0 mocks in production code
+- 0 external C dependencies (wgpu only for GPU, required)
+- All files under 1000 LOC (max 924)
+- All external deps pure Rust
+- Hardcoded primal names in cross-spring binaries: provenance documentation, not sovereignty violation
+
+### Fixes
+- Clippy backtick warnings in tolerances/bio.rs and reconciliation_gpu.rs
+- `E0063` missing fields in inventory.rs tests
+- Unnecessary raw string hashes in nest.rs
+- Cast truncation warnings in nest.rs
+
+### Totals
+- 229 experiments, 5,743+ checks, 1,148+ tests (955 lib + 60 integration + 20 doc + 113 forge)
+- 95.86% line coverage, clippy pedantic CLEAN, all tests PASS
+- 97 named tolerances with full provenance, 0 ad-hoc magic numbers
+
+## V75 — ToadStool Rewire: ComputeDispatch + New Op Adoption (2026-02-28)
+
+### ComputeDispatch Adoption
+- 6 GPU modules refactored from manual bind-group layout to `ComputeDispatch` builder: `gemm_cached`, `bistable_gpu`, `capacitor_gpu`, `cooperation_gpu`, `multi_signal_gpu`, `phage_defense_gpu`
+- ~400 lines of BGL/pipeline/bind-group boilerplate removed
+- Struct fields simplified: `pipeline` and `bgl` fields eliminated from all 6 modules
+- Constructors became `const fn` (no shader compilation at init)
+
+### New ToadStool Primitives Adopted
+- `BatchedMultinomialGpu` — `rarefaction_gpu` evolved from `FusedMapReduceF64` + CPU subsample to dedicated GPU multinomial
+- `DiversityFusionGpu` — fused Shannon + Simpson + evenness per bootstrap replicate
+- `PairwiseL2Gpu` — new `pairwise_l2_gpu` module for condensed Euclidean distances
+- `fst_variance_decomposition` — new `fst_variance` module (Weir-Cockerham FST)
+
+### Primitive Count
+- 79 → 82 consumed primitives (+`ComputeDispatch`, +`BatchedMultinomialGpu`, +`PairwiseL2Gpu`)
+
+### Documentation
+- Updated `CONTROL_EXPERIMENT_STATUS.md` to Phase 75
+- New handoff: `WETSPRING_TOADSTOOL_V75_COMPUTE_DISPATCH_REWIRE_FEB28_2026.md`
+
+### Totals
+- 229 experiments, 5,743+ checks, 1,148+ tests (955 lib + 60 integration + 20 doc + 113 forge)
+- Clippy pedantic CLEAN, all tests PASS
+
+## V74 — Deep Evolution Audit (2026-02-28)
+
+### Code Quality
+- `cargo fmt`/`clippy --pedantic` green (was failing prior)
+- 25 ad-hoc tolerance literals → named constants (97 total)
+- 15 manual mean/variance → `barracuda::stats`
+- 20+ `/tmp/` paths → `tempfile::tempdir()`
+
+### Refactoring
+- 5 large files smart-refactored: tolerances (→ `bio.rs` + `instrument.rs`), workloads (→ `provenance.rs`), dispatch (→ `handlers.rs`), ESN (→ `npu.rs`), quality (→ `trim.rs`)
+- 3 GPU passthroughs → real implementations (chimera, derep, reconciliation use `KmerHistogramGpu`/`GemmF64`/`FusedMapReduceF64`)
+
+### Fixes
+- 58 forge clippy errors fixed (doc markdown + `# Errors` sections)
+- `requirements.txt` completed (pandas, dendropy)
+- PCoA condensed matrix bug fixed
+- metalForge workload counts corrected (45 absorbed, 2 CPU-only)
+- PFAS tolerance corrected (`ML_F1_SCORE` for accuracy comparison)
+- Broken intra-doc links fixed (`[0,1]` → escaped brackets)
+
+### Totals
+- 229 experiments, 5,743+ checks, 1,148+ tests
+- 95.86% line coverage, clippy pedantic CLEAN (both crates)
+
+## V73 — Deep Debt Reduction + Idiomatic Rust Evolution (2026-02-28)
+
+### Error Type Evolution
+- `Result<Value, (i64, String)>` → `RpcError { code, message }` with named constructors (dispatch, protocol, server, 7 bins)
+- `Result<Self, String>` → `error::Result<Self>` with `Error::InvalidInput` (gbm, decision_tree, random_forest)
+- `GemmCached` dimension casts: `as u32` → `dim_u32()` returning `Result` (zero `expect`/`unwrap`)
+
+### Function Decomposition
+- `dada2::denoise` → `init_partition` + `em_step` + `build_asvs`
+- `dispatch::handle_diversity` → 6 metric helpers
+- `gbm::predict_batch_proba` → `predict_single_proba`
+
+### Hardcoded Values → Named Constants
+- Socket paths (server, songbird, nestgate) → `DEFAULT_*_PATH_XDG`/`DEFAULT_*_PATH_FALLBACK`
+- GPU dispatch thresholds → `DISPATCH_THRESHOLD_NATIVE`, etc.
+- Feature table defaults → `DEFAULT_EIC_PPM`, `DEFAULT_MIN_SCANS`, etc.
+- GPU feature table threshold → `MIN_MS1_SCANS_FOR_GPU`
+
+### Safe Casts
+- `duration.as_micros() as u64` → `.try_into().unwrap_or(u64::MAX)` (saturating)
+- `u64 as usize` → `usize::try_from().unwrap_or(fallback)`
+
+### Defaults and Annotations
+- `ipc::metrics::Metrics` → `#[derive(Default)]`
+- 15 param struct manual `Default` impls annotated with provenance comments
+
+### Totals
+- 229 experiments, 5,743+ checks, 1,199+ tests (1,006 lib)
+- Clippy pedantic CLEAN, zero `expect`/`unwrap` in production
+- 52/52 papers, 50/50 three-tier
+
+## V72 — Five-Tier Validation Chain: Exp224–228 (2026-02-28)
+
+### Exp224: Paper Math Control (58/58)
+- 18 published papers validated against exact equations in pure Rust
+- Waters 2008, Massie 2012, Fernandez 2020, Srivastava 2011, Bruger 2018, Seed 2011, MG2023, Felsenstein 1981, Jones PFAS, EPA ML, NMF, TransE, Anderson spectral
+
+### Exp225: BarraCuda CPU v14 (58/58)
+- 50 domains + df64_host + cross-spring primitives (graph_laplacian, effective_rank, numerical_hessian)
+
+### Exp226: BarraCuda GPU v6 (28/28)
+- CPU==GPU parity, GemmCached::with_precision(F64), DF64 roundtrip, BandwidthTier detection
+
+### Exp227: Pure GPU Streaming v4 (24/24)
+- 7-stage unidirectional: quality→diversity→fusion→GEMM→PCoA→spectral→DF64
+
+### Exp228: metalForge v8 Cross-System (33/33)
+- GPU→NPU→CPU IPC dispatch, DF64 in dispatch context, PCIe bypass
+
+### Totals
+- 201 new checks (5,743+ cumulative)
+- V72 handoff: five-tier chain GREEN
+
+## V67 — Experiment Buildout + Evolution (2026-02-27)
+
+### New Python Baselines (10)
+- Track 4 soil papers: mukherjee2024, wang2025, zheng2024, ramirez2021, fierer2012, crowther2019, delgado2020
+- NPU spectral triage: pfas_spectral_triage_baseline, pfas_gbm_inference, pfas_random_forest_inference
+
+### Experiment Buildouts (Exp216–220)
+- Exp216: BarraCuda CPU v13 — 47-domain pure Rust math proof (47/47)
+- Exp217: Python vs Rust v2 — 47-domain timing benchmark
+- Exp218: GPU v5 portability — 42-module CPU==GPU proof (42/42)
+- Exp219: Pure GPU streaming v3 — 6-stage unidirectional pipeline (18/18)
+- Exp220: Cross-substrate dispatch V67 + BandwidthTier (25/25)
+- 11 extension papers promoted to three-tier (50/50)
+
+### Totals
+- 221 experiments, 5,421+ checks, 1,081+ tests
+- 52/52 papers, 50/50 three-tier
+
+## V66 — Deep Audit + Dispatch Evolution + NUCLEUS Local Deployment (2026-02-27)
+
+### V66 Deep Audit
+- Byte-native FASTQ I/O: `io::fastq` operates on `&[u8]`, eliminating UTF-8 assumptions
+- Bytemuck nanopore bulk read: zero-copy signal extraction via `bytemuck::cast_slice`
+- Streaming APIs: `for_each_spectrum` (mzML), `for_each_record` (MS2, FASTQ)
+- Safe env handling: `temp_env::with_var` replaces unsafe `std::env::set_var` in tests
+- Tolerance centralization: 92 named constants in `tolerances.rs` with provenance
+- `partial_cmp` → `total_cmp` migration: 10 lib sites (panic-free NaN handling)
+- Zero unsafe code, zero TODO/FIXME/HACK
+
+### Experiment Buildouts (Exp209, 212–215)
+- Exp209: Streaming I/O parity — 37/37 checks PASS
+- Exp212: BarraCuda CPU v12 post-audit math fidelity — 55/55 checks PASS
+- Exp213: Compute dispatch + streaming evolution (forge) — 49/49 checks PASS
+- Exp214: NUCLEUS mixed hardware V8 via IPC dispatch — 49/49 checks PASS
+- Exp215: CPU vs GPU v5 — built, awaiting GPU hardware
+
+### NUCLEUS Local Deployment (Eastgate Tower)
+- Built and deployed 5 primals from source: BearDog, Songbird, ToadStool, NestGate, biomeOS
+- 4 primals + Neural API live on `/run/user/1000/biomeos/`
+- 121 capability translations loaded, COORDINATED mode
+- End-to-end validated: Songbird HTTP → BearDog TLS 1.3 → NCBI → NestGate storage
+- Real *Vibrio harveyi* 16S data (PX756524.1) fetched and stored
+- 6 deployment issues documented for team feedback (F1–F6)
+
+### Totals
+- 216 experiments, 5,251+ checks, 1,073+ tests
+- 95.77% line / 93.86% fn / 95.33% branch coverage
+- 200 validation binaries, 344 .rs files
+- 52/52 papers, 39/39 three-tier
+
+## V65 — Progression Benchmark: Python → CPU → GPU → Pure GPU → metalForge (2026-02-27)
+
+### Exp211: BarraCuda Progression Benchmark
+- Capstone benchmark proving math is pure, portable, and fast at every tier
+- Tier 1 (CPU): 27× faster than Python across 23 domains (Smith-Waterman: 408×)
+- Tier 2 (GPU): identical results to CPU via ToadStool compile_shader_universal
+- Tier 3 (GPU Streaming): chained dispatches via execute_to_buffer, zero intermediate round-trips
+- Tier 4 (metalForge): workload-aware routing — small→CPU, large→GPU (threshold: 10k elements)
+- 16/16 checks PASS
+
+### Python vs Rust Head-to-Head (Exp059 revalidation)
+- 23-domain timing: Python 1,838,772 µs vs Rust 67,602 µs = 27.2× overall
+- ODE domains: 12.8×–35.7× (pure Rust RK4 vs Python loops)
+- String algorithms: 408× (Smith-Waterman), 86× (Felsenstein), 31× (HMM)
+
+## V64 — Modern Cross-Spring Rewiring + submit_and_poll Migration (2026-02-27)
+
+### New Capabilities Wired
+- `GpuF64::fp64_strategy()` — runtime precision selection (hotSpring S58 → ToadStool S67)
+- `GpuF64::optimal_precision()` — returns `F64` (compute-class) or `Df64` (consumer GPU, ~10× via FP32 cores)
+- `submit_and_poll` migration: 5 ODE GPU modules (bistable, capacitor, cooperation, multi_signal, phage_defense) + GemmCached now use ToadStool's resilient dispatch with DispatchSemaphore + catch_unwind
+
+### Cross-Spring Evolution Benchmark (Exp210)
+- New: `benchmark_cross_spring_modern_s68plus` — 24/24 checks, provenance tracking across all 5 springs
+- Documents which ToadStool primitives came from which spring (hotSpring→precision, wetSpring→bio, neuralSpring→pairwise, airSpring→regression, groundSpring→bootstrap)
+- Validates Fp64Strategy detection, device-lost resilience, modern precision pipeline
+
+### Revalidation (V64 sweep)
+- Exp210 (24/24), Exp189 (28/28), cross-spring evolution, GPU diversity fusion, drug repurposing, KG embedding: all PASS
+- 5 ODE GPU modules (bistable, capacitor, cooperation, multi_signal, phage_defense): all PASS with submit_and_poll
+- Exp206 (64/64 CPU IPC), Exp207 (54/54 GPU IPC), Exp208 (75/75 metalForge): all PASS
+- cargo test: 20/20, clippy: 0 warnings
+
+## V63 — ToadStool S68+ Realignment (2026-02-27)
+
+### ToadStool Pin Update
+- Advanced from `f0feb226` (S68) to `e96576ee` (S68+: device-lost resilience, dispatch semaphore, CPU feature-gate fix)
+- 3 ToadStool commits: CPU feature-gate regression fix, root doc cleanup, GPU device-lost resilience
+- 589 files in barracuda crate migrated from `queue.submit + device.poll` to `submit_and_poll`
+
+### Rewiring
+- New: `GpuF64::is_lost()` — surfaces `WgpuDevice::is_lost()` for device-lost detection
+- Updated: `ipc::dispatch::try_gpu()` filters lost GPU contexts, falls back to CPU
+- Updated: `health.check` reports `"gpu_lost"` substrate when device is lost but was previously initialized
+
+### Benchmark Fix
+- `benchmark_cross_spring_s68`: GEMM matrix size 64×64 → 256×256 to dominate `submit_and_poll` overhead
+- Added 5-iteration warm-up before timing loop
+
+### Revalidation
+- All 6 key binaries green: Exp206 (64/64), Exp207 (54/54), Exp208 (75/75), Exp185 (10/10), Exp189 (28/28), Exp075 (31/31)
+- `cargo test --release`: 20/20 PASS
+- `cargo clippy --features gpu,ipc`: 0 warnings
+
+## V62 — Phase 62: biomeOS IPC Integration + Comprehensive Green Sweep (2026-02-27)
+
+### biomeOS Science Primal
+- New: `ipc::dispatch` — JSON-RPC 2.0 science capability router (diversity, QS, Anderson, NCBI, full pipeline)
+- New: `wetspring_server` binary — Unix socket IPC server with Songbird registration + Neural API metrics
+- New: GPU-aware dispatch via lazy `OnceLock<GpuF64>` + `dispatch_threshold()` routing
+- New: `handle_anderson()` performs actual Lanczos spectral analysis when GPU enabled
+- New: `Error::Ipc` variant for IPC-specific error handling
+
+### IPC Validation (Exp203-208)
+- Exp203: biomeOS Science Pipeline — server lifecycle, dispatch, metrics, pipeline (29/29 PASS)
+- Exp204: Capability Discovery — Songbird registration, heartbeat (part of Exp203)
+- Exp205: Sovereign Fallback — graceful degradation without biomeOS (part of Exp203)
+- Exp206: BarraCuda CPU v11 — IPC dispatch math fidelity, 7 domains (64/64 PASS, EXACT_F64)
+- Exp207: BarraCuda GPU v4 — IPC science on GPU, pre-warmed dispatch (54/54 PASS)
+- Exp208: metalForge v7 — NUCLEUS atomics, PCIe bypass topology, cross-substrate (75/75 PASS)
+
+### Comprehensive Green Sweep
+- 28 validation binaries re-run: ALL PASS (CPU v2→v11, GPU v1→v4, pure GPU streaming, metalForge v5→v7)
+- Python→Rust CPU: **33.4× overall speedup** (51ms vs 1,713ms across 23 domains)
+- GPU streaming: 441-837× vs round-trip (Exp090/091)
+- Cross-spring S65/S68/modern/DF64: all PASS
+- 39/39 papers three-tier validated
+
+### Fixes
+- Exp185 cold seep: fixed stochastic Anderson seed (deterministic, 10/10 PASS)
+- Exp189 S68: `erf(1.0)` tolerance corrected (`ANALYTICAL_F64` → `ERF_PARITY`)
+- `handle_anderson`: added `#[allow(clippy::unnecessary_wraps)]` for cfg-dependent Result
+
+### Quality
+- `cargo clippy --features gpu,ipc,json --all-targets`: CLEAN (0 warnings)
+- All tests pass: 977 lib + 60 integration + 19 doc + 47 forge = 1,103 total
+- 5,021+ validation checks across 209 experiments
+
+## V61 — Phase 61: Field Genomics — Nanopore Signal Bridge + Pre-Hardware Validation (2026-02-27)
+
+### Deep Audit (Phase 61 continuation)
+- **Clippy pedantic**: zero warnings (`clippy::pedantic` + `clippy::nursery`)
+- **`partial_cmp` → `total_cmp`**: migrated 10 library call sites from `partial_cmp().unwrap_or(Ordering::Equal)` to idiomatic `f64::total_cmp()` — deterministic NaN handling, no more transitive-ordering risk
+- **Dead code removal**: removed vestigial `signal_bytes` transmute scaffold in `io::nanopore::mod.rs` (7 lines)
+- **Iterator modernization**: HMM backward init → `fill()`, Viterbi termination → `fold()`, quality trim → `zip()`
+- **`f64::total_cmp` method references**: 3 sort sites simplified to `sort_by(f64::total_cmp)`
+- **Coverage**: 95.46% line / 93.54% function / 94.99% branch (cargo-llvm-cov, lib only)
+- **Baseline manifest**: regenerated SHA-256 hashes for all 41+3 Python scripts (SPDX header additions)
+- **Baseline integrity**: `verify_baseline_integrity.sh` → 41/41 match, 0 drift, 0 missing
+
+### Nanopore I/O Module (`src/io/nanopore.rs`)
+- New: `io::nanopore` — sovereign POD5/FAST5 signal parsing (no ONT SDK dependency)
+- New: `NanoporeRead`, `NanoporeSignal`, `NanoporeHeader` data types
+- New: `NanoporeIter` — streaming iterator over POD5/NRS signal files
+- New: `synthetic_community_reads` — generates MinION-like reads from community profiles
+- New: `quantize_community_profile_int8` — f64 community → int8 for NPU classification
+
+### Pre-Hardware Validation (Exp196a-c)
+- Exp196a: Nanopore Signal Bridge — POD5 structure parsing, NRS synthetic reads, streaming API (28/28 PASS)
+- Exp196b: Simulated 16S Pipeline — nanopore reads → DADA2 → taxonomy → diversity → Anderson (11/11 PASS)
+- Exp196c: NPU Quantization Pipeline — community → int8 → ESN → bloom classification (13/13 PASS)
+- 3 new validation binaries: `validate_nanopore_signal_bridge`, `validate_nanopore_simulated_16s`, `validate_nanopore_int8_quantization`
+
+### Tolerance Constants
+- 6 new named tolerances: `NANOPORE_SIGNAL_SNR`, `BASECALL_ACCURACY`, `LONG_READ_OVERLAP`, `NPU_INT8_COMMUNITY`, `NANOPORE_DIVERSITY_VS_ILLUMINA`, `FIELD_ANDERSON_REGIME`
+- Total: 92 named tolerance constants (was 86)
+
+### Quality
+- `cargo fmt` + `cargo clippy --all-targets -- -W clippy::pedantic`: CLEAN
+- All tests pass: 896 lib + 60 integration + 19 doc + 47 forge = 1,022 total
+- `io::nanopore` typed errors: `Error::Nanopore(String)` (no `String`-based errors)
+
+### Documentation
+- Root README, CONTROL_EXPERIMENT_STATUS, baseCamp/README updated to Phase 61
+- Sub-thesis 06 updated: `io::nanopore` module operational, Exp196a-c results
+- ToadStool/BarraCuda handoff V61 submitted to wateringHole/handoffs/
+- BENCHMARK_RESULTS.md replaced with wetSpring three-tier benchmark data
+- Experiments 196a, 196b, 196c protocols written
+
+## V60 — Phase 60: NPU Live — AKD1000 Hardware Validation (2026-02-26)
+
+### NPU Hardware Integration (Exp193-195)
+- Exp193: NPU Hardware Validation — real AKD1000 DMA + discovery (7 sections, all PASS)
+- Exp194: NPU Live ESN — 3 classifiers (QS/Bloom/Disorder) sim vs hardware comparison (23/23 PASS)
+  - Reservoir weight loading: 164 KB in 4.5 ms (37 MB/s) to 10 MB SRAM
+  - Online readout switching: 3 hot swaps in 86 µs total (weight mutation validated)
+  - Batch inference: 20.7K infer/sec (8-wide)
+  - Power: 1.4 µJ/infer, coin-cell CR2032 → 11 years at 1 Hz
+- Exp195: Funky NPU Explorations — 5 novel experiments only possible on real neuromorphic hardware (14/14 PASS)
+  - S1: Physical Reservoir Fingerprint (PUF) — 6.34 bits entropy, dual-state alternating signature
+  - S2: Online Readout Evolution — (1+1)-ES at 136 gen/sec on hardware, 24% → 32% fitness
+  - S3: Temporal Streaming — 12.9K Hz, p99=76 µs, 500-step bloom trajectory
+  - S4: Chaos/Anderson Disorder Sweep — 8 disorder levels (W=0 to W=30) on NPU SRAM
+  - S5: Cross-Reservoir Crosstalk — 12.8K switch/sec, no state bleed between classifiers
+
+### NPU Module (`src/npu.rs`)
+- New: `npu_infer_i8` — single int8 inference via DMA round-trip
+- New: `load_reservoir_weights` — f64 ESN weights → f32 → NPU SRAM (with SRAM capacity check)
+- New: `load_readout_weights` — online readout switching via DMA (weight mutation)
+- New: `npu_batch_infer` — batch int8 inference with aggregate metrics
+- New: `NpuInferResult`, `ReservoirLoadResult`, `NpuBatchResult` result types
+
+### ESN Accessors (`src/bio/esn.rs`)
+- New: `w_in()`, `w_res()`, `w_out()`, `w_out_mut()`, `config()` — raw weight access for NPU bridge
+
+### Quality
+- `cargo fmt` + `cargo clippy --all-targets --features npu -- -W clippy::pedantic`: CLEAN
+- All tests pass: CPU build (19/19), NPU build (19/19), GPU build unchanged
+- 3 new validation binaries: `validate_npu_hardware`, `validate_npu_live`, `validate_npu_funky`
+
+## V59 — Phase 59: Science Extensions + Deep Debt Resolution (2026-02-26)
+
+### Science Extensions (Exp184-188)
+- Exp184: Real NCBI 16S sovereign pipeline (25 checks — NCBI query → FASTA → diversity → Anderson)
+- Exp185: Cold seep metagenomes (8 checks — 50 communities, Bray-Curtis, Anderson classification)
+- Exp186: Dynamic Anderson W(t) (7 checks — tillage, antibiotic, seasonal perturbation scenarios)
+- Exp187: DF64 Anderson large lattice (4 checks — L=6-14 f64 Phase 1, DF64 Phase 2 readiness)
+- Exp188: NPU sentinel real stream (10 checks — steady-state, stress, bloom detection, int8 inference)
+
+### Deep Debt Resolution
+- NCBI modules: migrated from `Result<T, String>` to typed `Error::Ncbi(String)` across 6 modules
+- Tolerance hygiene: replaced all inline literals with named constants; added PPM_FACTOR, ERF_PARITY, NORM_CDF_PARITY, NORM_CDF_TAIL (82 → 86 constants)
+- Clippy: pedantic + nursery CLEAN across entire workspace including fuzz targets
+- Formatting: cargo fmt --check CLEAN
+- validate_neighbor_joining: migrated to Validator harness (was custom check! macro)
+- GPU feature_table_gpu: rewired to compose signal_gpu::find_peaks_gpu using PeakDetectF64
+- Provenance gaps filled for validate_local_wgsl_compile and validate_soil_qs_cpu_parity
+
+### Three-Tier Controls (Exp190-192)
+- Exp190: BarraCuda CPU v10 — V59 science domains (75 checks — diversity, Bray-Curtis, W(t), int8, FASTA→diversity)
+- Exp191: GPU V59 Science Parity (29 checks — Anderson 3D, diversity→Anderson pipeline, W_c, cold seep)
+- Exp192: metalForge V59 Cross-Substrate (36 checks — diversity/BC/Anderson CPU↔GPU parity)
+
+### Metrics
+- 197 experiments (was 189), 4,688+ validation checks (was 4,494+)
+- 1,008 Rust tests (882 lib + 60 integration + 19 doc + 47 forge)
+- 86 named tolerances (was 82), 184 binaries (was 175)
+- 52/52 papers reproduced, 39/39 three-tier validated
+
+## V58 — Documentation Sync + Evolution Learnings Handoff (2026-02-26)
+
+### Changed
+- **Full documentation sync**: all status files, READMEs, and metric references
+  synchronized to 189 experiments, 961 tests, 175 binaries, ToadStool S68
+- **experiments/README.md**: added Exp184-189 to experiment index and binary table;
+  fixed stale bottom metrics (912→961 tests, 172→175 binaries)
+- **EVOLUTION_READINESS.md**: shader generation notes updated to `compile_shader_universal`
+- **wateringHole/README.md**: updated shader count to 700+ (S68 universal precision)
+- **10+ doc files**: 188→189 experiments, 912→961 tests, S66→S68 in current status lines
+
+### Added
+- **V58 handoff**: `WETSPRING_TOADSTOOL_V58_EVOLUTION_LEARNINGS_HANDOFF_FEB26_2026.md` —
+  forward-looking evolution learnings: cross-spring patterns, DF64 bio opportunity,
+  feature-gate audit methodology, benchmark reference data, absorption candidates
+
+### Metrics
+- Zero code changes (documentation-only release)
+- All stale metrics corrected across 15+ files
+- No TODO/FIXME markers (confirmed by full-codebase scan)
+- No temp files, debris, or empty directories (clean codebase)
+
+## V57 — ToadStool S68 Catch-Up + Universal Precision Rewire (2026-02-26)
+
+### Changed
+- **ToadStool pin**: `045103a7` (S66 Wave 5) → `f0feb226` (S68 dual-layer universal precision)
+  - 19 commits reviewed: S67 universal precision architecture + S68 f32→f64 evolution (291 shaders)
+  - All 79 consumed primitives work unchanged — backward-compatible API
+- **Universal precision rewire**: 6 GPU modules rewired from `compile_shader_f64()` to
+  `compile_shader_universal(source, Precision::F64)` — prepares for DF64 precision experiments:
+  - `bistable_gpu.rs`, `phage_defense_gpu.rs`, `cooperation_gpu.rs`, `capacitor_gpu.rs`,
+    `multi_signal_gpu.rs` (ODE systems via `BatchedOdeRK4` trait-generated WGSL)
+  - `gemm_cached.rs` (`GemmF64::WGSL` — future `Precision::Df64` for ~10× on consumer GPUs)
+- **`gpu.rs` doc comment**: removed stale "3 local WGSL shaders" reference, replaced with accurate
+  "zero local shaders, all generated via `BatchedOdeRK4`"
+
+### Fixed
+- **ToadStool CPU feature-gate regression** (contributed upstream): `wgsl_hessian_column()` in
+  `numerical/mod.rs` and `WGSL_HISTOGRAM`/`WGSL_BOOTSTRAP_MEAN_F64` in `stats/mod.rs` now gated
+  behind `#[cfg(feature = "gpu")]`. These referenced `crate::shaders::precision` which requires
+  the `gpu` feature, breaking all `default-features = false` consumers.
+
+### Added
+- **Exp189** `benchmark_cross_spring_s68.rs` — comprehensive cross-spring evolution benchmark
+  documenting every delegation chain with provenance: hotSpring precision (S39-S44), neuralSpring
+  pairwise ops (S45-S50), wetSpring bio (S51-S58), hotSpring DF64 (S58), ToadStool universal
+  precision (S67-S68). 11 validation sections, full timing table.
+- **V57 handoff**: `WETSPRING_TOADSTOOL_V57_S68_CATCHUP_HANDOFF_FEB26_2026.md`
+
+### Metrics
+- Experiments: 188 → 189 (Exp189 cross-spring S68 benchmark)
+- Binaries: 174 → 175 (`benchmark_cross_spring_s68`)
+- ToadStool alignment: S68 (`f0feb226`) — 700 shaders, 2,546+ barracuda tests, 0 f32-only
+- `cargo clippy --all-targets -- -W clippy::pedantic` CLEAN
+
+## V56 — Science Extension Pipeline + Primal Integration (2026-02-26)
+
+### Science pipeline infrastructure
+- **`ncbi/efetch.rs`** — NEW: `EFetch` FASTA/GenBank download with response validation
+- **`ncbi/sra.rs`** — NEW: SRA run download via capability-discovered `fasterq-dump`/`fastq-dump`
+- **`ncbi/cache.rs`** — EXTENDED: accession-based directory trees, SHA-256 integrity sidecar files,
+  pure-Rust SHA-256 implementation (FIPS 180-4, verified against NIST test vectors)
+- **`ncbi/nestgate.rs`** — NEW: optional NestGate data provider via JSON-RPC 2.0 over Unix sockets
+  (`WETSPRING_DATA_PROVIDER=nestgate`); discovers socket via capability cascade; sovereign fallback
+
+### GPU Anderson finite-size scaling
+- **`validate_anderson_gpu_scaling.rs`** — NEW: Exp184b validation binary for L=14–20 lattices
+  (16 disorder realizations, 15 W-points, scaling collapse for critical exponent ν)
+- **3 new named tolerances**: `GPU_LANCZOS_EIGENVALUE_ABS` (0.03), `FINITE_SIZE_SCALING_REL` (0.08),
+  `LEVEL_SPACING_STDERR_MAX` (0.015) — all with full provenance in `tolerances.rs`
+
+### biomeOS orchestration
+- **`graphs/science_pipeline.toml`** — NEW: biomeOS deployment graph for NCBI → diversity →
+  Anderson spectral pipeline (NestGate data, ToadStool GPU compute, wetSpring science)
+- **`config/capability_registry.toml`** — UPDATED: `science` domain added (wetSpring as provider:
+  `science.diversity`, `science.anderson`, `science.ncbi_fetch`, `science.qs_model`)
+
+### Experiment protocols
+- **Exp184** — real NCBI 16S through sovereign pipeline (5 accessions test, 170 full set)
+- **Exp185** — cold seep metagenomes through sovereign pipeline (170 metagenomes)
+- **Exp186** — dynamic Anderson W(t): tillage transition, antibiotic recovery, seasonal
+- **Exp187** — DF64 Anderson at L=24+: extended precision for refined W_c and ν
+- **Exp188** — NPU sentinel with real sensor stream (Akida AKD1000)
+
+### Metrics
+- Barracuda lib tests: 833 → 882 (+49 from NCBI pipeline + cache + NestGate modules)
+- Total Rust tests: 912 → 961 (882 barracuda + 47 forge + 32 integration/doc)
+- Named tolerances: 79 → 82 (3 new GPU/scaling tolerances)
+- Experiments: 183 → 188 (5 new protocols)
+- Binaries: 172 → 174 (new `validate_anderson_gpu_scaling` + registration)
+- `cargo clippy --all-targets -- -W clippy::pedantic` CLEAN (including all new code)
+- Pure-Rust SHA-256 verified against 3 NIST reference vectors
+
+## V55 — Deep Debt Resolution, Idiomatic Rust Evolution (2026-02-26)
+
+### Fixed
+- **Clippy pedantic**: All 6 failing binaries now pass `cargo clippy --all-targets -- -D warnings -W clippy::pedantic`. Zero errors across entire codebase (lib + 173 binaries).
+  - `benchmark_cross_spring_s65.rs`: backticks, `f64::from()`, `f64::midpoint()`, `.is_some_and()`, import ordering.
+  - `validate_gpu_diversity_fusion.rs`: full rewrite — migrated to `Validator` framework, refactored 270-line monolith into 4 focused sub-functions.
+  - `validate_soil_qs_cpu_parity.rs`: strict float comparison replaced with `Validator::check()`.
+  - `benchmark_cross_spring_modern.rs`, `benchmark_modern_systems_df64.rs`, `validate_metalforge_drug_repurposing.rs`: allow annotations for domain-appropriate patterns.
+- **`ncbi/http.rs`**: whitespace-only `WETSPRING_HTTP_CMD` no longer treated as valid custom backend (latent bug fix).
+- **`encoding.rs`**: evolved `base64_decode` return from `Result<Vec<u8>, String>` to `crate::error::Result<Vec<u8>>` using proper `Error::Base64` variant. Caller in `mzml/decode.rs` simplified.
+
+### Added
+- `tolerances::ODE_GPU_SWEEP_ABS` (0.15) — GPU ODE sweep absolute parity with scientific justification. Replaces ad-hoc magic number.
+- `tolerances::GPU_EIGENVALUE_REL` (0.05) — GPU bifurcation eigenvalue relative parity. Replaces ad-hoc magic number.
+- `PfasFragments` provenance: NIST Chemistry WebBook monoisotopic mass derivation for CF2, C2F4, HF defaults.
+- 6 new tests: FASTQ (empty-line break, nonexistent file), HTTP (whitespace custom cmd, custom with args, invalid UTF-8 output), tolerances.
+- V55 handoff: `wateringHole/handoffs/WETSPRING_TOADSTOOL_V55_DEEP_DEBT_HANDOFF_FEB26_2026.md`.
+
+### Metrics
+- Tests: 906 → 912 (833 barracuda + 47 forge + 32 integration/doc).
+- Named tolerances: 77 → 79 (zero ad-hoc magic numbers remaining).
+- Clippy pedantic: lib + all targets CLEAN.
+- Coverage: 95.46% line / 93.54% fn / 94.99% branch (library code).
+- `ncbi/http.rs` coverage: 81.71% → 83.99%.
+
+## V54 — Codebase Audit, Provenance Hardening, Supply-Chain Audit (2026-02-26)
+
+### Audited
+- Full codebase audit: zero `unsafe`, zero `unwrap`/`expect` in library code, zero `todo!`/`unimplemented!`, zero mocks in production, all files under 1000 LOC.
+- 1 ignored test confirmed intentional: `bench::power::tests::power_monitor_start_stop` (requires nvidia-smi and RAPL hardware).
+- All I/O parsers confirmed streaming (FASTQ, MS2, mzML, XML) — no full-file buffering.
+- AGPL-3.0-or-later SPDX headers confirmed on all source files.
+
+### Hardened
+- `ncbi_data/mod.rs` JSON parser: handles escaped quotes and braces inside strings. 4 new edge-case tests (barracuda tests 823 → 827, total 902 → 906).
+- 14 tolerance constants (`MZ_TOLERANCE`, `PYTHON_PARITY`, `SPECTRAL_COSINE`, etc.) now have full experiment/script/commit provenance chains.
+- 28 Python baseline scripts: added `Reproduction:` headers with exact commands.
+- `BASELINE_MANIFEST.md`: added reproduction environment (Python, OS, NumPy/SciPy versions), automated drift verification instructions, updated all SHA-256 hashes.
+
+### Added
+- `barracuda/deny.toml` — cargo-deny supply-chain audit (license allowlist, advisory DB, source restrictions).
+- `scripts/verify_baseline_integrity.sh` — automated SHA-256 drift detection for all 44 baseline scripts. Exit 0/1 for CI integration.
+- V54 handoff: `wateringHole/handoffs/WETSPRING_TOADSTOOL_V54_CODEBASE_AUDIT_HANDOFF_FEB26_2026.md`.
+
+### Updated
+- Root README, CHANGELOG, CONTROL_EXPERIMENT_STATUS, experiments/README, BENCHMARK_RESULTS: all counts synced (827 barracuda tests, 906 total, 79 primitives, S66).
+- whitePaper/baseCamp/ updated with audit findings and evolution state.
+- Archived V52 handoff to `wateringHole/handoffs/archive/`.
+
+## V53 — Cross-Spring Evolution Benchmarks + Doc Cleanup (2026-02-26)
+
+### Benchmarked
+- 7 cross-spring evolution benchmarks on RTX 4070: PairwiseJaccard 122×, SpatialPayoff 22×, PairwiseHamming 10× GPU speedup.
+- ODE lean benchmark: upstream `integrate_cpu` 18-31% faster than local after ToadStool absorption optimization.
+- Three-tier Python → Rust CPU → GPU benchmark on RTX 4070 (Exp069).
+- Modern systems DF64 benchmark (Exp166) — 5 ODE × 128 batches, GEMM pipeline, CPU special functions.
+- Spectral cross-spring validation (Exp107) — Anderson localization, Almost-Mathieu, QS-disorder analogy, 25/25 PASS.
+
+### Cleaned
+- Root docs, specs/, metalForge/, whitePaper/baseCamp/, experiments/README — all updated to Phase 53, S66, 79 primitives.
+- Archived V48-V50 handoffs to `wateringHole/handoffs/archive/` (46 total archived files).
+- barracuda/ABSORPTION_MANIFEST.md and EVOLUTION_READINESS.md updated to V53/S66.
+
+### Added
+- `wateringHole/handoffs/WETSPRING_TOADSTOOL_V53_CROSS_SPRING_EVOLUTION_HANDOFF_FEB26_2026.md` — GPU performance data, tolerance learnings, absorption candidates, full cross-spring provenance timeline.
+- BENCHMARK_RESULTS.md: cross-spring evolution narrative (hotSpring→wetSpring→neuralSpring provenance tables, ODE lean benchmark, GPU scaling results).
+
+## V52 — ToadStool S66 Rewire (2026-02-26)
+
+### Rewired
+- `qs_biofilm::hill()` → delegates to `barracuda::stats::hill` (S66 `stats::metrics`). Retains `x ≤ 0` physical guard.
+- `pangenome::fit_heaps_law` → delegates to `barracuda::stats::fit_linear` (S66 `stats::regression`). Eliminates 15 lines of manual log-log regression.
+- `rarefaction_gpu::compute_ci` → uses `barracuda::stats::{mean, percentile}` (S66). Interpolated percentiles replace manual sort+index.
+
+### Added
+- Re-export `diversity::shannon_from_frequencies` from `barracuda::stats` (S66).
+
+### Pinned
+- ToadStool `045103a7` (S66 Wave 5), up from `17932267` (S65).
+- New primitives consumed: `hill`, `monod`, `fit_linear`, `percentile`, `mean`, `shannon_from_frequencies`.
+- Total primitives consumed: 79 (+6).
+
+### Validated
+- 823 lib tests PASS, clippy pedantic+nursery clean, 70 GPU validators (1,578 checks) PASS.
+
+## V51 — Full GPU Validation on Local Hardware (2026-02-26)
+
+### Fixed
+- **BatchFitness + LocusVariance (Exp094)**: Upgraded f32 buffers → f64 to match upstream ToadStool S65 shader evolution. Readback generalized to `readback_bytes<T: Pod>`.
+- **Shannon/Simpson/Spectral tolerance**: 8 validators used `GPU_VS_CPU_TRANSCENDENTAL` (1e-10) for chained transcendental chains (Shannon=Σ p·ln(p)). Empirical GPU error exceeds 1e-10 on RTX 4070 Ada. Corrected to `GPU_LOG_POLYFILL` (1e-7) — still 7 significant digits, tighter than Python parity.
+
+### Validated (RTX 4070 + Titan V)
+- **70 GPU validators**: 1,578 checks, ALL PASS. Covers 16S pipeline (88), ODE sweep (12), cross-spring evolution (39), metalForge v4-v6 (104), pure GPU streaming (80+27), soil QS GPU+streaming+metalForge (89), 49-check all-domains head-to-head, and 6 GPU benchmarks.
+- **Total validation checks**: 4,494+ (CPU 1,476 + GPU 1,578 + dispatch 80 + layout 35 + integration).
+- **830 barracuda lib tests** with `--features gpu` — all pass including GPU shader compilation tests.
+
+### Docs
+- Tolerance doc: clarified `GPU_VS_CPU_TRANSCENDENTAL` is for single-call, `GPU_LOG_POLYFILL` for chained ops.
+- All project docs updated: 3,618→4,494+ checks, 702→1,578 GPU checks.
+
+## V50 — ODE Derivative Rewire + Cross-Spring Validation (2026-02-26)
+
+### Rewired
+- 5 ODE RHS functions replaced with `barracuda::numerical::ode_bio::*Ode::cpu_derivative`: capacitor, cooperation, multi_signal (+ cdg guard), bistable (+ cdg guard), phage_defense. ~200 lines local derivative math eliminated.
+- `qs_biofilm::hill()` and `qs_biofilm::qs_rhs()` exposed as `pub` API. `validate_gpu_ode_sweep` local `qs_rhs_wrap` + `hill` replaced with library function.
+- `ncbi/http.rs`: `interpret_output` takes ownership (eliminates stdout clone). `which_exists` rewritten as pure Rust PATH scan (no subprocess).
+
+### Validated
+- All 6 ODE validators PASS: QS 16/16, Bistable 14/14, Cooperation 20/20, Capacitor 18/18, Multi-Signal 19/19, Phage 12/12.
+- Cross-spring: Exp120 9/9, Exp169 12/12, Exp070 CPU-full 50/50, Exp163 v9 27/27.
+- 823 barracuda lib tests, 47 forge tests. Clippy pedantic+nursery clean.
+
+### Tests
+- 4 new `try_load_json_array` error-path tests (missing file, invalid JSON, empty array, valid JSON).
+- 823 barracuda + 47 forge + 32 integration/doc = 902 total.
+
+### Docs
+- ABSORPTION_MANIFEST.md, EVOLUTION_READINESS.md updated for V50 ODE derivative lean.
+- CROSS_SPRING_SHADER_EVOLUTION.md: V50 timeline entry + full Write→Absorb→Lean→Rewire narrative.
+- V50 handoff: `WETSPRING_TOADSTOOL_V50_ODE_DERIVATIVE_REWIRE_FEB26_2026.md`.
+- Root docs, specs, CONTROL_EXPERIMENT_STATUS: test counts 819→823, 898→902, 8/9→9/9 P0-P3.
+
+## V49 — Documentation Cleanup + Evolution Handoff (2026-02-25)
+
+### Cleaned
+- Stale references fixed across 20+ files: 182→183 experiments, 53→66 primitives, S62+DF64→S65, 1→0 local WGSL, Phase 49→50, V46/V47→V48, 8/9→9/9 P0-P3, Write phase→Lean phase.
+- `diversity_fusion_f64.wgsl` references updated to reflect S63 absorption (specs/BARRACUDA_REQUIREMENTS.md, metalForge docs, barracuda docs, experiments/README.md, whitePaper/README.md).
+- `validate_gpu_diversity_fusion.rs` (Exp167) doc header updated from "Write Phase" to "Lean Phase (absorbed S63)".
+- ABSORPTION_MANIFEST.md status line clarified (was double-counting stats::diversity/metrics within the 66 total).
+- metalForge PRIMITIVE_MAP.md, README.md, ABSORPTION_STRATEGY.md: Write→Lean, 1→0 local WGSL.
+- specs/PAPER_REVIEW_QUEUE.md: Phase 49 V46→Phase 50 V48, 53→66 primitives, 1→0 WGSL.
+- specs/README.md: 8/9→9/9 P0-P3, 47→49 handoffs, V47→V48 current handoff.
+
+### Archived
+- V44, V45 handoffs moved to `wateringHole/handoffs/archive/` (41 total archived).
+
+### Handoff
+- V49 handoff: `WETSPRING_V49_EVOLUTION_LEARNINGS_HANDOFF_FEB25_2026.md` — barracuda primitive usage review (66+2 by category and pattern), cross-spring evolution timeline (S39→S65, 4 springs contributing), Exp183 benchmark summary, future opportunities (non-blocking), lessons for other springs doing Write→Absorb→Lean.
+
+### Debris Audit
+- No dead code, no temp files, no orphan scripts, no stale TODOs in barracuda/src/.
+- `bio/shaders/` directory confirmed empty (diversity_fusion_f64.wgsl deleted V48).
+- 173 binaries, 183 experiments, 4,494+ checks, 898 tests — all verified.
+
+## V48 — ToadStool S65 Rewire (2026-02-25)
+
+### ToadStool Audit
+- Audited ToadStool commit evolution: S60-S65 (4 commits since S62 sync point `02207c4a`).
+- S60: DF64 FMA + transcendentals + polyfill hardening.
+- S61-63: Sovereign compiler + deep debt + `diversity_fusion` absorption + `batched_multinomial`.
+- S64: Cross-spring absorption — `stats::diversity` (16 tests), `stats::metrics` (18 tests), 8 lattice shaders.
+- S65: Smart refactoring — compute_graph, esn_v2, tensor, gamma, rk45 reduced 30-40%.
+
+### Rewired (Lean Phase)
+- `diversity_fusion_gpu`: Local WGSL (`diversity_fusion_f64.wgsl`) deleted, module is now a thin re-export of `barracuda::ops::bio::diversity_fusion::{DiversityFusionGpu, DiversityResult, diversity_fusion_cpu}`.
+- `bio::diversity`: 11 functions (shannon, simpson, chao1, bray_curtis, etc.) now delegate to `barracuda::stats::diversity` (S64). Zero local math.
+- `special::{dot, l2_norm}`: Now delegate to `barracuda::stats::{dot, l2_norm}` (S64).
+- metalForge forge `diversity_fusion` workload: `ShaderOrigin::Local` → `ShaderOrigin::Absorbed` + `with_primitive("DiversityFusionGpu")`. Absorbed count: 28/28, local: 0/28.
+
+### Updated
+- ToadStool pin: `02207c4a` (S62) → `17932267` (S65).
+- Primitive count: 53 → 66 (added 11 stats::diversity + 2 stats::metrics).
+- Evolution request score: 8/9 → 9/9 DONE.
+- ABSORPTION_MANIFEST.md, EVOLUTION_READINESS.md, BARRACUDA_REQUIREMENTS.md, root README — all updated to S65 pin.
+- V48 handoff: `WETSPRING_TOADSTOOL_V48_S65_REWIRE_HANDOFF_FEB25_2026.md`.
+
+### Validated
+- 819 lib tests PASS, 47 forge tests PASS, 18 GPU diversity fusion checks PASS.
+- Exp167 (diversity fusion GPU), Exp179 (Track 4 CPU parity), Exp002 (diversity), Exp102 (CPU v8) all PASS.
+- Exp183: Cross-Spring Evolution Benchmark (ToadStool S65) — 36/36 checks PASS. Covers GPU ODE (5 systems), DiversityFusion GPU (Write→Absorb→Lean), CPU diversity delegation (11 functions → barracuda::stats), CPU math delegation (dot/l2_norm → barracuda::stats), GEMM pipeline, Anderson spectral, NMF, ridge. Cross-spring provenance timeline from S39 to S65 documenting contributions from all 4 springs.
+- Fixed erf(1.0) tolerance in Exp166 and Exp168: A&S 7.1.26 approximation has ~1.5e-7 max error, was using 1e-7 (GPU_LOG_POLYFILL). Changed to 5e-7.
+- Fixed Exp166 cached dispatch timing check: GPU timing can vary, changed to ≤ 2× first dispatch.
+- Clippy clean (pedantic + nursery, --features gpu).
+
+## V47 — Documentation Cleanup + Evolution Handoff (2026-02-25)
+
+### Documentation Cleanup
+- Root README.md: Track table expanded to 6 tracks (added Track 3 + Track 4), stale counts corrected (4,494+ checks, 182 experiments, 171 binaries, 39/39 three-tier), handoff list reorganized with V47 as current.
+- whitePaper/baseCamp/README.md: Track 4 faculty row added, paper total corrected (52), "actionable papers" updated (39/39), validation chain corrected (39/39 three-tier, 52 papers open data).
+- experiments/README.md: Phase markers updated, counts synchronized (182 experiments, 171 binaries, 52 papers).
+- specs/README.md: Paper queue corrected (52/52), handoff reference updated to V47, handoff count corrected (47 delivered), three-tier matrix updated (39/39).
+- specs/PAPER_REVIEW_QUEUE.md: Open Data Provenance corrected ("52 reproductions"), Track 4 provenance row added (published soil metrics, model equations, review tables).
+- BENCHMARK_RESULTS.md: Status line updated (39/39 three-tier).
+- barracuda/ABSORPTION_MANIFEST.md: V47 doc sync noted.
+- barracuda/EVOLUTION_READINESS.md: V47 doc sync noted.
+
+### Evolution Handoff
+- V47 handoff: `WETSPRING_TOADSTOOL_V47_TRACK4_EVOLUTION_HANDOFF_FEB25_2026.md` — Track 4 soil QS contributions (Anderson-QS in soil pores, 9 papers, 13 experiments, 321 checks), barracuda primitive utilization report (53 consumed, 7 CPU math, 15 GPU bio, 11 GPU core, 8 cross-spring, 5 spectral, 5 linalg/sample, 2 BGL), evolution opportunities for ToadStool (soil-specific Anderson presets, ODE initial condition sensitivity, GPU diversity fusion absorption), and lessons learned.
+- Cross-spring shader evolution doc updated with V47 Track 4 entries.
+
+### Paper Queue Review
+- Confirmed: all 39/39 actionable papers have full three-tier controls (CPU + GPU + metalForge).
+- Confirmed: all 52/52 papers have CPU baselines using open data.
+- Confirmed: 9 extension papers are CPU-only by design (analytical/catalog).
+- Gap fixed: Track 4 now in Open Data Provenance Audit table.
+
