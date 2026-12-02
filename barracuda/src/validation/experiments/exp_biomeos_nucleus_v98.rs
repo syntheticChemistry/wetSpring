@@ -99,7 +99,7 @@ pub fn run(v: &mut crate::validation::Validator) {
         .or_exit("unexpected error")
         .parent()
         .or_exit("unexpected error")
-        .join("primals/biomeOS/graphs/wetspring_deploy.toml");
+        .join("../ecoPrimals/biomeOS/graphs/wetspring_deploy.toml");
     let graph_exists = deploy_graph.exists();
     println!(
         "  Deploy graph: {} (exists: {graph_exists})",

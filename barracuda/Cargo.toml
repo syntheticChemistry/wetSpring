@@ -83,12 +83,12 @@ thiserror = "2"
 # New: shaders::provenance (27 cross-spring shader records, evolution_report()),
 #      BatchedOdeRK45F64 (adaptive Dormand-Prince), mean_variance_to_buffer(),
 #      builder patterns (HmmForwardArgs, Dada2DispatchArgs, GillespieModel, etc.).
-barracuda = { path = "../../../primals/barraCuda/crates/barracuda", default-features = false, optional = true }
+barracuda = { path = "../../../ecoPrimals/barraCuda/crates/barracuda", default-features = false, optional = true }
 
 # akida-driver — pure Rust NPU access (BrainChip AKD1000/AKD1500).
 # Independent of barraCuda; sourced from toadStool neuromorphic crates.
 # Runtime discovery, capability-based dispatch, zero mocks.
-akida-driver = { path = "../../../primals/toadStool/crates/neuromorphic/akida-driver", optional = true }
+akida-driver = { path = "../../../ecoPrimals/toadStool/crates/neuromorphic/akida-driver", optional = true }
 
 # wgpu: WebGPU compute — hardware-agnostic GPU via Vulkan/Metal/DX12.
 # Same version as barraCuda to prevent duplicate symbol linking errors.
@@ -103,7 +103,7 @@ tokio = { version = "1", features = ["rt", "macros"], optional = true }
 # Pure Rust + serde, no GPU deps. Used for Nautilus Shell bio bridge (concept edge
 # detection, drift monitoring, evolutionary adaptation for bio sentinel).
 # Cross-spring provenance: primalTools/bingoCube (shared ecosystem tool).
-bingocube-nautilus = { path = "../../../primals/bingoCube/crates/nautilus", optional = true }
+bingocube-nautilus = { path = "../../../ecoPrimals/bingoCube/crates/nautilus", optional = true }
 
 # tracing: structured diagnostic logging (replaces ad-hoc eprintln! in IPC/server code).
 # Pure Rust, zero C deps, ~4KB. Used by 4+ sibling springs (coralReef, neuralSpring, etc.).

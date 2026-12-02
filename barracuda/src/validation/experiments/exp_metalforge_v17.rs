@@ -290,11 +290,11 @@ pub fn run(v: &mut crate::validation::Validator) {
     let graphs = [
         (
             "wetspring_deploy",
-            ecop.join("primals/biomeOS/graphs/wetspring_deploy.toml"),
+            ecop.join("../ecoPrimals/biomeOS/graphs/wetspring_deploy.toml"),
         ),
         (
             "airspring_deploy",
-            ecop.join("primals/biomeOS/graphs/airspring_deploy.toml"),
+            ecop.join("../ecoPrimals/biomeOS/graphs/airspring_deploy.toml"),
         ),
     ];
 
@@ -311,7 +311,7 @@ pub fn run(v: &mut crate::validation::Validator) {
         mf26 += 1;
     }
 
-    let cap_reg = ecop.join("primals/biomeOS/config/capability_registry.toml");
+    let cap_reg = ecop.join("../ecoPrimals/biomeOS/config/capability_registry.toml");
     if cap_reg.exists() {
         let contents = std::fs::read_to_string(&cap_reg).or_exit("unexpected error");
         v.check_pass(

@@ -20,7 +20,7 @@ default = ["barracuda-lib"]
 barracuda-lib = ["dep:barracuda"]
 
 [dependencies]
-barracuda = { path = "../../../../primals/barraCuda/crates/barracuda", optional = true }
+barracuda = { path = "../../../../ecoPrimals/barraCuda/crates/barracuda", optional = true }
 tempfile = "3"
 wetspring-barracuda = { path = "../../barracuda", default-features = false, features = ["json", "ipc", "barracuda-lib"] }
 
