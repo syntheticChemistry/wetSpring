@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# blueFish BYOB niche — sovereign PFAS analytical chemistry substrate
+#
+# A sporeGarden-tier product composing NUCLEUS primals for batch MS processing,
+# EPA 1633A QC compliance, chromatogram visualization (petalTongue), and
+# regulatory provenance (sample → analysis → report). Complements esotericWebb
+# (narrative CRPG), helixVision (genomics), and initioChem (CompChem).
+
+name: bluefish
+description: "Sovereign PFAS analytical chemistry pipeline — mzML to provenance-sealed report"
+version: "0.1.0"
+
+deploy_graphs:
+  tower: "graphs/bluefish_tower.toml"
+  compute: "graphs/bluefish_compute.toml"
+  storage: "graphs/bluefish_storage.toml"
+  provenance: "graphs/bluefish_provenance.toml"
+  viz: "graphs/bluefish_viz.toml"
+  full: "graphs/bluefish_full.toml"
+
+organisms:
+  - name: beardog
+    role: "Analytical report signing, data integrity"
+    required: true
+
+  - name: songbird
+    role: "Instrument-to-processing node routing, capability discovery"
+    required: true
+
+  - name: toadstool
+    role: "Batch MS feature extraction dispatch (large sample sets)"
+    required: false
+
+  - name: barracuda
+    role: "Statistical computations, calibration curve fitting"
+    required: false
+
+  - name: nestgate
+    role: "Raw data + processed results persistence"
+    required: false
+
+  - name: rhizocrypt
+    role: "Analysis session DAG (sample → processing → results)"
+    required: false
+
+  - name: loamspine
+    role: "Chain-of-custody certificates"
+    required: false
+
+  - name: sweetgrass
+    role: "Analyst attribution, lab provenance"
+    required: false
+
+  - name: petaltongue
+    role: "Chromatogram/spectrum display with QC overlays"
+    required: false
+
+  - name: squirrel
+    role: "Compound identification assistance, anomaly detection"
+    required: false
+
+  - name: bluefish
+    role: "Product orchestrator — PFAS pipeline, EPA QC, report generation"
+    required: true
+
+interactions:
+  - type: "pfas.sample.ingest"
+    description: "Import mzML/CDF from instrument export"
+
+  - type: "pfas.mrm.process"
+    description: "Run MRM targeted analysis (100 chromatograms/sample)"
+
+  - type: "pfas.peak.integrate"
+    description: "Automated peak detection + integration"
+
+  - type: "pfas.qc.validate"
+    description: "EPA 1633A QC compliance (ion abundance ratios, LOQ, RT)"
+
+  - type: "pfas.report.generate"
+    description: "Consolidated report (spreadsheet + provenance-sealed)"
+
+  - type: "pfas.untargeted.screen"
+    description: "Untargeted PFAS screening via NIST reference matching"
+
+cost_estimates:
+  pfas.sample.ingest: { cpu: "low", memory: "medium", latency_ms: 500, io: "high" }
+  pfas.mrm.process: { cpu: "high", memory: "high", latency_ms: 30000, io: "high" }
+  pfas.peak.integrate: { cpu: "medium", memory: "medium", latency_ms: 5000 }
+  pfas.qc.validate: { cpu: "low", memory: "low", latency_ms: 1000 }
+  pfas.report.generate: { cpu: "medium", memory: "medium", latency_ms: 3000 }
+  pfas.untargeted.screen: { cpu: "high", memory: "high", latency_ms: 60000, gpu: false }
+
+operation_dependencies:
+  pfas.mrm.process: ["pfas.sample.ingest"]
+  pfas.peak.integrate: ["pfas.mrm.process"]
+  pfas.qc.validate: ["pfas.peak.integrate"]
+  pfas.report.generate: ["pfas.qc.validate"]
+  pfas.untargeted.screen: ["pfas.sample.ingest"]

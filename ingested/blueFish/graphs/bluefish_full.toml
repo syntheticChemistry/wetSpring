@@ -1,0 +1,172 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# blueFish Deploy Graph — Full NUCLEUS
+#
+# Usage: biomeos deploy --graph graphs/bluefish_full.toml
+
+[graph]
+name = "bluefish_full"
+description = "blueFish — full NUCLEUS composition (all primals + AI identification)"
+version = "0.1.0"
+coordination = "sequential"
+
+[graph.metadata]
+security_model = "btsp_enforced"
+secure_by_default = true
+transport = "uds_only"
+tcp_ports = 0
+owner = "blueFish"
+pattern = "deploy"
+proto_nucleate = "primalSpring/graphs/downstream/downstream_manifest.toml"
+particle_profile = "neutron_heavy"
+science_domain = "analytical_chemistry"
+composition_model = "nucleated"
+fragments = ["tower_atomic", "compute_atomic", "storage_atomic", "provenance_atomic", "viz_atomic", "meta_atomic"]
+product = "bluefish"
+tier = 6
+
+[graph.bonding_policy]
+bond_type = "Metallic"
+trust_model = "InternalNucleus"
+tower_internal = "covalent"
+tower_to_node = "metallic"
+tower_to_nest = "metallic"
+node_to_nest = "metallic"
+nucleus_internal = "weak"
+encryption_tiers.tower = "full"
+encryption_tiers.node = "delegated"
+encryption_tiers.nest = "delegated"
+
+[graph.petaltongue]
+mode = "live"
+tick_hz = 30
+data_channels = ["LinePlot", "Scatter2D", "Spectrum"]
+chromatogram_viz = true
+qc_overlays = true
+
+[[graph.nodes]]
+name = "beardog"
+binary = "beardog"
+order = 1
+required = true
+spawn = false
+health_method = "health.liveness"
+by_capability = "security"
+
+[[graph.nodes]]
+name = "songbird"
+binary = "songbird"
+order = 2
+required = true
+spawn = false
+depends_on = ["beardog"]
+health_method = "health.liveness"
+by_capability = "discovery"
+
+[[graph.nodes]]
+name = "toadstool"
+binary = "toadstool"
+order = 3
+required = true
+spawn = false
+depends_on = ["beardog", "songbird"]
+health_method = "health.liveness"
+by_capability = "compute"
+
+[[graph.nodes]]
+name = "barracuda"
+binary = "barracuda"
+order = 4
+required = true
+spawn = false
+depends_on = ["beardog"]
+health_method = "health.liveness"
+by_capability = "math"
+
+[[graph.nodes]]
+name = "nestgate"
+binary = "nestgate"
+order = 5
+required = true
+spawn = false
+depends_on = ["beardog"]
+health_method = "health.liveness"
+by_capability = "storage"
+
+[[graph.nodes]]
+name = "rhizocrypt"
+binary = "rhizocrypt"
+order = 6
+required = true
+spawn = false
+depends_on = ["beardog"]
+health_method = "health.liveness"
+by_capability = "dag"
+
+[[graph.nodes]]
+name = "loamspine"
+binary = "loamspine"
+order = 7
+required = true
+spawn = false
+depends_on = ["beardog", "rhizocrypt"]
+health_method = "health.liveness"
+by_capability = "ledger"
+
+[[graph.nodes]]
+name = "sweetgrass"
+binary = "sweetgrass"
+order = 8
+required = true
+spawn = false
+depends_on = ["beardog", "loamspine"]
+health_method = "health.liveness"
+by_capability = "attribution"
+
+[[graph.nodes]]
+name = "petaltongue"
+binary = "petaltongue"
+order = 9
+required = true
+spawn = false
+depends_on = ["songbird", "barracuda"]
+health_method = "health.liveness"
+by_capability = "visualization"
+capabilities = [
+    "visualization.render.scene",
+    "visualization.render.stream",
+    "interaction.poll",
+    "interaction.subscribe",
+]
+
+[[graph.nodes]]
+name = "squirrel"
+binary = "squirrel"
+order = 10
+required = false
+spawn = false
+depends_on = ["beardog", "songbird"]
+health_method = "health.liveness"
+by_capability = "ai"
+
+[[graph.nodes]]
+name = "bluefish"
+binary = "bluefish"
+order = 11
+required = true
+spawn = true
+depends_on = ["beardog", "songbird", "toadstool", "barracuda", "nestgate", "petaltongue"]
+health_method = "health.liveness"
+by_capability = "pfas"
+capabilities = [
+    "pfas.sample.ingest",
+    "pfas.mrm.process",
+    "pfas.peak.integrate",
+    "pfas.qc.validate",
+    "pfas.report.generate",
+    "pfas.untargeted.screen",
+    "composition.health",
+    "health.liveness",
+    "health.readiness",
+    "capabilities.list",
+]
