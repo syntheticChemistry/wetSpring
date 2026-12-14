@@ -3,15 +3,34 @@
 
 use crate::error::Error;
 use crate::primal_names::NESTGATE_DISPLAY;
-use std::io::{BufRead, BufReader, Write};
-use std::os::unix::net::UnixStream;
 use std::path::Path;
+
+#[cfg(unix)]
+use std::io::{BufRead, BufReader, Write};
+#[cfg(unix)]
+use std::os::unix::net::UnixStream;
+#[cfg(unix)]
 use std::time::Duration;
 
+#[cfg(unix)]
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+#[cfg(unix)]
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// Send a JSON-RPC request over a Unix socket and read the response.
+///
+/// Windows has no Unix socket in std. The call reports unavailable instead of
+/// failing the whole wetSpring build on the Northgate nest.
+#[cfg(not(unix))]
+pub fn rpc_call(socket: &Path, _request: &str) -> crate::error::Result<String> {
+    Err(Error::Ncbi(format!(
+        "{NESTGATE_DISPLAY} unix socket unavailable on this host ({})",
+        socket.display()
+    )))
+}
+
+/// Send a JSON-RPC request over a Unix socket and read the response.
+#[cfg(unix)]
 pub fn rpc_call(socket: &Path, request: &str) -> crate::error::Result<String> {
     let stream = UnixStream::connect_addr(
         &std::os::unix::net::SocketAddr::from_pathname(socket)
